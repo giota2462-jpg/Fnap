@@ -11,6 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Unzip project
+        run: |
+          ls
+          unzip -o "$(ls *.zip | head -n1)" -d app
+          ls app
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -21,19 +27,23 @@ jobs:
           java-version: 17
 
       - name: Install dependencies
+        working-directory: app
         run: npm install
 
       - name: Add Android platform
+        working-directory: app
         run: npx cap add android
 
       - name: Landscape mode
+        working-directory: app
         run: sed -i 's/<activity /<activity android:screenOrientation="sensorLandscape" /' android/app/src/main/AndroidManifest.xml
 
       - name: Sync web assets
+        working-directory: app
         run: npx cap sync android
 
       - name: Build debug APK
-        working-directory: android
+        working-directory: app/android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -42,4 +52,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FiveNightsAtPandory-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: app/android/app/build/outputs/apk/debug/app-debug.apk
